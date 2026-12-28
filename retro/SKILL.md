@@ -1,242 +1,81 @@
 ---
+name: retro
+description: Use when the user asks for a retro, retrospective, postmortem, lessons learned, 回顧, 復盤, or 檢討, or when AGENTS.md requires a retro after finished work, a failed attempt, a rollback, a repeated bug, or an incident. Not for code review or security review.
+---
 
-name: security
-description: Review security before and after changes involving authentication, authorization, APIs, tokens, secrets, credentials, external input, network access, CI/CD, GitHub Actions, browser-side data, dependencies, file access, command execution, or other security-sensitive boundaries. Use when AGENTS.md or the user requires a security review or security gate.
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# Retro
 
-# Security Review
-
-Perform a focused security review before security-sensitive changes and verify the result again after implementation.
+Look back at finished or stopped work, find out why it went the way it did, and turn that into a few changes that can be checked later.
 
 ## Core Rules
 
-* Base findings only on code, files, configuration, commands, or behavior actually inspected.
-* Distinguish confirmed findings from assumptions.
-* Do not claim a vulnerability exists without evidence.
-* Never expose, print, commit, transmit, or copy secrets unnecessarily.
-* Do not weaken existing security controls merely to simplify implementation.
-* Prefer least privilege.
-* Do not block implementation for speculative or low-confidence concerns.
-* If a concern cannot be verified, explicitly mark it as not verified.
+* A retro is read-only. Edit files, create issues, or commit only after the user approves a specific action.
+* Base every fact on something inspected: commits, diffs, test or CI output, logs, issues, or this conversation.
+* Label anything inferred as an assumption. If evidence is missing, say what is missing.
+* Describe decisions, conditions, and gaps in the process, not the faults of a person.
+* Leave out secrets, credentials, and personal data, including those found in logs.
+* Write the report in the user's language.
 
-## Trigger Conditions
+## Step 1 — Set the Scope
 
-Run this skill when work involves:
+Identify the goal of the work, its start and end, and what counted as done.
 
-* authentication or login;
-* authorization or permissions;
-* APIs or webhooks;
-* tokens, API keys, credentials, cookies, sessions, or secrets;
-* GitHub Actions, CI/CD, deployment, or automation credentials;
-* network requests;
-* external or user-controlled input;
-* JSON or other remotely sourced data;
-* browser rendering of external data;
-* file-system access or path handling;
-* shell commands, subprocesses, interpreters, or code execution;
-* dependencies or third-party GitHub Actions;
-* uploads, downloads, archives, or temporary files;
-* CORS, CSP, CSRF, SSRF, XSS, injection, or similar trust-boundary issues.
+Use the scope the user named. If none was named, use the most recent task in this conversation, or the current branch compared with the default branch. State the scope at the top of the report. Ask one question only when several unrelated scopes fit equally well.
 
-# Phase 1 — Pre-Implementation Security Gate
+## Step 2 — Collect the Facts
 
-Inspect the relevant implementation before modifying it.
+Inspect what applies:
 
-## Secrets and Credentials
+* commits and diffs in scope, including reverts and follow-up fixes;
+* test, build, CI, and deployment results;
+* the original request, plan, or issue;
+* points where the user corrected the direction.
 
-Check whether the proposed design could expose:
+Compare the intended result with the actual result before explaining anything.
 
-* API keys;
-* personal access tokens;
-* OAuth credentials;
-* passwords;
-* private keys;
-* session secrets;
-* authorization headers;
-* `.env` contents;
-* CI/CD secrets.
+## Step 3 — Find the Causes
 
-Secrets must not be embedded in:
+For each significant gap, ask "why" until the answer is something that can be changed, such as a missing check, an unclear requirement, or a wrong assumption. Stop when the evidence runs out.
 
-* browser JavaScript;
-* static HTML;
-* public JSON;
-* committed configuration;
-* logs;
-* screenshots;
-* generated reports;
-* other public artifacts.
+Also ask why the problem was not caught earlier.
 
-For GitHub Actions, prefer the built-in `GITHUB_TOKEN` when it provides sufficient capability.
+For what went well, name the practice that caused it, so that it can be repeated.
 
-## Authentication and Authorization
+## Step 4 — Choose the Actions
 
-When authentication or authorization is involved, verify:
+Propose at most three actions, most valuable first. Each action states:
 
-* authentication and authorization are treated separately;
-* server-side authorization exists where required;
-* client-side checks are not treated as access control;
-* permissions are no broader than necessary;
-* privileged actions cannot be reached merely by modifying client-controlled values.
+* **Change:** the specific thing to do;
+* **Where:** the file, workflow, or habit it affects;
+* **Check:** how to tell later that it worked.
 
-## External Input
+"Be more careful" and "test more" are not actions. Name the test, check, or rule instead.
 
-Treat all external data as untrusted.
+Prefer an automated check over a written rule, and a written rule over a reminder. Propose an AGENTS.md rule only when the lesson applies to future work, and show the exact text to add.
 
-Check for:
-
-* missing type or schema validation;
-* path traversal;
-* command or argument injection;
-* SQL or query injection;
-* HTML or script injection;
-* unsafe URL handling;
-* unsafe deserialization;
-* unexpectedly large input.
-
-When rendering external text in a browser, prefer safe DOM APIs such as `textContent`.
-
-Do not use `innerHTML` with untrusted content unless sanitization is explicit and verified.
-
-## API and Network Access
-
-Check:
-
-* whether authentication is actually required;
-* whether credentials would be exposed client-side;
-* request rate limits;
-* timeouts;
-* retries;
-* error handling;
-* HTTPS usage;
-* response validation;
-* whether failed requests can overwrite valid state.
-
-Do not introduce a browser-side secret merely to avoid an API rate limit.
-
-## GitHub Actions and CI/CD
-
-Review workflows for:
-
-* minimum required `permissions`;
-* secret exposure;
-* unsafe logging;
-* untrusted pull-request input;
-* unsafe command interpolation;
-* unnecessary write access;
-* unnecessary third-party Actions.
-
-Default to read-only permissions when possible:
-
-```yaml
-permissions:
-  contents: read
-```
-
-Increase permissions only when the workflow demonstrably requires them.
-
-If generated data must be committed, grant only the specific required write permission and document why.
-
-Never expose secrets to workflows executing untrusted code.
-
-## Dependencies and Supply Chain
-
-Before adding a dependency or third-party Action:
-
-* confirm it is necessary;
-* verify its source;
-* prefer standard-library or platform functionality when sufficient;
-* avoid introducing large dependencies for trivial tasks;
-* do not silently substitute unrelated packages.
-
-## Persistence and Failure Handling
-
-For generated data, caches, snapshots, or synchronized state:
-
-* preserve the last known-good state when practical;
-* validate new data before replacing valid data;
-* avoid partially written output;
-* prevent temporary upstream failure from causing permanent data loss.
-
-# Security Gate Result
-
-Before implementation, return exactly one result.
-
-## PASS
-
-No confirmed security issue prevents implementation.
-
-Continue with the requested work.
-
-## WARN
-
-A confirmed concern exists but does not justify blocking implementation.
-
-State:
-
-* concern;
-* evidence;
-* mitigation.
-
-Then continue.
-
-## BLOCK
-
-Stop only when there is a concrete high-impact issue, such as:
-
-* a secret would be exposed publicly;
-* authentication or authorization would be bypassed;
-* destructive access outside the intended scope would be possible;
-* arbitrary command or code execution would be introduced without an appropriate trust boundary;
-* required credentials cannot be handled safely;
-* implementation requires intentionally disabling an existing security control without authorization.
-
-State the evidence and the minimum change needed to unblock implementation.
-
-Do not use `BLOCK` for speculative risks.
-
-# Phase 2 — Post-Implementation Verification
-
-After implementation, inspect the actual diff and relevant resulting files.
-
-Verify:
-
-* no secret was committed;
-* no secret appears in browser-delivered assets;
-* no authorization control was unintentionally removed;
-* external data is validated;
-* external browser text is rendered safely;
-* permissions follow least privilege;
-* errors do not expose credentials or sensitive internals;
-* failure handling preserves valid state where required;
-* added dependencies or Actions are necessary and expected;
-* implemented security behavior matches the intended architecture.
-
-Run existing repository tests, linters, validation scripts, or security checks when available.
-
-Do not report a check as passed unless it was actually run or directly verified.
-
-# Required Report
-
-Return a concise result in this format:
+## Required Report
 
 ```text
-Security review: PASS | WARN | BLOCK
+Retro: <scope>
+Result: met | partly met | not met
 
-Confirmed:
+Expected vs. actual:
 - ...
 
-Warnings:
-- ...
+What worked:
+- practice -> effect (evidence)
 
-Verification:
-- check: result
-- check: result
+What did not:
+- problem -> cause (evidence)
+  Why it was not caught earlier: ...
 
-Not verified:
+Actions:
+1. Change: ... | Where: ... | Check: ...
+
+Assumptions and missing evidence:
 - ...
 ```
 
-Omit empty optional sections.
+Omit empty sections. If the work went as planned, say so in a few lines and propose no actions.
 
-Never invent findings merely to populate the report.
+End by asking which actions, if any, to carry out.

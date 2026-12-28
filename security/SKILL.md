@@ -1,8 +1,7 @@
 ---
-
 name: security
 description: Review security before and after changes involving authentication, authorization, APIs, tokens, secrets, credentials, external input, network access, CI/CD, GitHub Actions, browser-side data, dependencies, file access, command execution, or other security-sensitive boundaries. Use when AGENTS.md or the user requires a security review or security gate.
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---
 
 # Security Review
 

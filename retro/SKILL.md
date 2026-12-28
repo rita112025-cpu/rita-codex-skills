@@ -12,6 +12,7 @@ Look back at finished or stopped work, find out why it went the way it did, and 
 * A retro is read-only. Edit files, create issues, or commit only after the user approves a specific action.
 * Base every fact on something inspected: commits, diffs, test or CI output, logs, issues, or this conversation.
 * Label anything inferred as an assumption. If evidence is missing, say what is missing.
+* Check each claim about an earlier answer against that answer's own text. An earlier retro or summary is a claim to verify, not evidence.
 * Describe decisions, conditions, and gaps in the process, not the faults of a person.
 * Leave out secrets, credentials, and personal data, including those found in logs.
 * Write the report in the user's language.
